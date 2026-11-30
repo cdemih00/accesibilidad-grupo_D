@@ -94,6 +94,7 @@ class _TarjetaMiAnuncio extends StatelessWidget {
             children: [
               Semantics(
                 header: true,
+                headingLevel: 2,
                 container: true,
                 child: Text(anuncio.nombre, style: Theme.of(context).textTheme.titleSmall),
               ),

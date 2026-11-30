@@ -251,7 +251,12 @@ class _TituloFiltro extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.only(top: Espacio.m, bottom: Espacio.s),
-      child: Semantics(header: true, container: true, child: Text(texto, style: Theme.of(context).textTheme.titleSmall)),
+      child: Semantics(
+        header: true,
+        headingLevel: 2,
+        container: true,
+        child: Text(texto, style: Theme.of(context).textTheme.titleSmall),
+      ),
     );
   }
 }

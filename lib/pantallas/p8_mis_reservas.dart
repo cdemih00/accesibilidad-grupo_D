@@ -88,7 +88,12 @@ class _TarjetaReserva extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Semantics(header: true, container: true, child: Text(anuncio.nombre, style: textos.titleSmall)),
+              Semantics(
+                header: true,
+                headingLevel: 2,
+                container: true,
+                child: Text(anuncio.nombre, style: textos.titleSmall),
+              ),
               const SizedBox(height: Espacio.s),
               // Estado con icono y texto (RNF10).
               Row(

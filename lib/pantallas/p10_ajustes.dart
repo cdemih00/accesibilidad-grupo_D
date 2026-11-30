@@ -98,7 +98,12 @@ class _Apartado extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(Espacio.m, Espacio.m, Espacio.m, Espacio.s),
-      child: Semantics(header: true, container: true, child: Text(titulo, style: Theme.of(context).textTheme.titleMedium)),
+      child: Semantics(
+        header: true,
+        headingLevel: 2,
+        container: true,
+        child: Text(titulo, style: Theme.of(context).textTheme.titleMedium),
+      ),
     );
   }
 }

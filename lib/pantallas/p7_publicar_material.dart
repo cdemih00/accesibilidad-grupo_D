@@ -488,7 +488,12 @@ class _PantallaPublicarMaterialState extends State<PantallaPublicarMaterial> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Semantics(header: true, container: true, child: Text('Foto $numero', style: Theme.of(context).textTheme.titleSmall)),
+            Semantics(
+              header: true,
+              headingLevel: 2,
+              container: true,
+              child: Text('Foto $numero', style: Theme.of(context).textTheme.titleSmall),
+            ),
             const SizedBox(height: Espacio.s),
             MarcoFoto(icono: foto.icono, alto: 120),
             const SizedBox(height: Espacio.m),
@@ -581,7 +586,12 @@ class _PantallaPublicarMaterialState extends State<PantallaPublicarMaterial> {
               validador: _obligatorio('Escribe una descripción del material.'),
             ),
             const SizedBox(height: Espacio.l),
-            Semantics(header: true, container: true, child: Text('Categoría', style: Theme.of(context).textTheme.titleSmall)),
+            Semantics(
+              header: true,
+              headingLevel: 2,
+              container: true,
+              child: Text('Categoría', style: Theme.of(context).textTheme.titleSmall),
+            ),
             const SizedBox(height: Espacio.s),
             Wrap(
               spacing: Espacio.s,
@@ -613,7 +623,12 @@ class _PantallaPublicarMaterialState extends State<PantallaPublicarMaterial> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Semantics(header: true, container: true, child: Text('Tipo de cesión', style: Theme.of(context).textTheme.titleSmall)),
+            Semantics(
+              header: true,
+              headingLevel: 2,
+              container: true,
+              child: Text('Tipo de cesión', style: Theme.of(context).textTheme.titleSmall),
+            ),
             const SizedBox(height: Espacio.s),
             Wrap(
               spacing: Espacio.s,

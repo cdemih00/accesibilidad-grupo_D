@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../tema/tema.dart';
@@ -12,6 +13,13 @@ import '../tema/tema.dart';
 /// (RNF2). Por eso aquí se mide el título antes de dibujar la barra: si no cabe
 /// en una línea, baja a la siguiente y la barra crece lo justo para que se lea
 /// entero. Con la letra normal la barra queda como siempre.
+///
+/// El título es el encabezado de nivel 1 de la pantalla. La AppBar ya lo
+/// marca como encabezado, pero sin nivel, y en Android Flutter solo avisa de
+/// que algo es un encabezado si tiene nivel. Sin él, TalkBack no decía
+/// "Encabezado" (prueba con TalkBack de la semana 5). Por eso se quita el
+/// encabezado de la AppBar y se pone aquí, con nivel y con `namesRoute`, que
+/// es lo que hace que TalkBack diga el nombre de la pantalla al entrar.
 AppBar barraSuperior(BuildContext context, String titulo, {List<Widget>? acciones}) {
   // El ancho que la barra deja al título: la pantalla menos la flecha de atrás
   // (si la hay) y los márgenes, igual que lo reparte la AppBar. Los botones de
@@ -36,7 +44,17 @@ AppBar barraSuperior(BuildContext context, String titulo, {List<Widget>? accione
 
   return AppBar(
     toolbarHeight: lineas == 1 ? null : math.max(kToolbarHeight, altoTitulo + 2 * Espacio.s),
-    title: Text(titulo, maxLines: lineas, softWrap: lineas > 1),
+    excludeHeaderSemantics: true,
+    title: Semantics(
+      // Igual que la AppBar: en iOS el nombre de la pantalla lo da el encabezado.
+      namesRoute: switch (defaultTargetPlatform) {
+        TargetPlatform.iOS || TargetPlatform.macOS => null,
+        _ => true,
+      },
+      header: true,
+      headingLevel: 1,
+      child: Text(titulo, maxLines: lineas, softWrap: lineas > 1),
+    ),
     actions: acciones,
   );
 }

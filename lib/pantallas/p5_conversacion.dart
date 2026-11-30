@@ -122,6 +122,7 @@ class _PantallaConversacionState extends State<PantallaConversacion> {
                     const SizedBox(height: Espacio.m),
                     Semantics(
                       header: true,
+                      headingLevel: 2,
                       container: true,
                       child: Text('Respuestas rápidas', style: textos.titleSmall),
                     ),

@@ -118,6 +118,46 @@ void main() {
     expect(find.bySemanticsLabel('Cerrar el resumen sin reservar'), findsOneWidget);
     semantica.dispose();
   });
+
+  // Problema 5: TalkBack no decía "Encabezado". En Android, Flutter solo marca
+  // algo como encabezado si tiene nivel (headingLevel); con header: true solo,
+  // el nivel queda en 0 y TalkBack no se entera.
+  for (final MapEntry(key: nombre, value: crearPantalla) in pantallasDeLaApp.entries) {
+    testWidgets('$nombre · todos los encabezados tienen nivel y el título es el de nivel 1', (tester) async {
+      usarPantallaDeMovil(tester);
+      final semantica = tester.ensureSemantics();
+      final datos = datosConSesion();
+      await tester.pumpWidget(appDePrueba(datos, crearPantalla(datos)));
+      await tester.pumpAndSettle();
+
+      final encabezados = find.semantics
+          .byPredicate((nodo) => nodo.getSemanticsData().flagsCollection.isHeader)
+          .evaluate()
+          .map((nodo) => (nodo.label, nodo.getSemanticsData().headingLevel))
+          .toList();
+      expect(encabezados, isNotEmpty);
+      expect(encabezados.where((e) => e.$2 == 0), isEmpty, reason: 'Encabezados sin nivel: $encabezados');
+      expect(encabezados.where((e) => e.$2 == 1), isNotEmpty, reason: 'Falta el título de nivel 1: $encabezados');
+      semantica.dispose();
+    });
+  }
+
+  testWidgets('P4 · Título de nivel 1, nombre de nivel 2 y apartados de nivel 3', (tester) async {
+    // Más alta para que se dibujen todos los apartados de la ficha.
+    usarPantallaDeMovil(tester, alto: 2000);
+    final semantica = tester.ensureSemantics();
+    final datos = datosConSesion();
+    final anuncio = datos.catalogo.first;
+    await tester.pumpWidget(appDePrueba(datos, PantallaDetalleMaterial(anuncio: anuncio)));
+    await tester.pumpAndSettle();
+
+    int nivel(String texto) => tester.getSemantics(find.text(texto)).getSemanticsData().headingLevel;
+    expect(nivel('Detalles del material'), 1);
+    expect(nivel(anuncio.nombre), 2);
+    expect(nivel('Para qué sirve'), 3);
+    expect(nivel('Condiciones'), 3);
+    semantica.dispose();
+  });
 }
 
 /// Lo que TalkBack leería por su cuenta, sin que nadie lo toque: las live

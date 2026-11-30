@@ -85,7 +85,12 @@ class PantallaDetalleMaterial extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.all(Espacio.m),
         children: [
-          Semantics(header: true, container: true, child: Text(anuncio.nombre, style: textos.titleMedium)),
+          Semantics(
+            header: true,
+            headingLevel: 2,
+            container: true,
+            child: Text(anuncio.nombre, style: textos.titleMedium),
+          ),
           const SizedBox(height: Espacio.s),
           EtiquetaEstado(estado: anuncio.estado),
           const SizedBox(height: Espacio.l),
@@ -141,7 +146,12 @@ class _Apartado extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Semantics(header: true, container: true, child: Text(titulo, style: Theme.of(context).textTheme.titleMedium)),
+            Semantics(
+              header: true,
+              headingLevel: 3,
+              container: true,
+              child: Text(titulo, style: Theme.of(context).textTheme.titleMedium),
+            ),
             const SizedBox(height: Espacio.s),
             ...hijos,
           ],

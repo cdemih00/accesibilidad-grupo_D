@@ -90,7 +90,12 @@ class _PantallaCrearCuentaState extends State<PantallaCrearCuenta> {
   List<Widget> _pasoDatos(BuildContext context) {
     final textos = Theme.of(context).textTheme;
     return [
-      Semantics(header: true, container: true, child: Text('Paso 1 de 2: tus datos', style: textos.titleMedium)),
+      Semantics(
+        header: true,
+        headingLevel: 2,
+        container: true,
+        child: Text('Paso 1 de 2: tus datos', style: textos.titleMedium),
+      ),
       const SizedBox(height: Espacio.l),
       Form(
         key: _formulario,
@@ -146,7 +151,12 @@ class _PantallaCrearCuentaState extends State<PantallaCrearCuenta> {
   List<Widget> _pasoCodigo(BuildContext context) {
     final textos = Theme.of(context).textTheme;
     return [
-      Semantics(header: true, container: true, child: Text('Paso 2 de 2: código de verificación', style: textos.titleMedium)),
+      Semantics(
+        header: true,
+        headingLevel: 2,
+        container: true,
+        child: Text('Paso 2 de 2: código de verificación', style: textos.titleMedium),
+      ),
       const SizedBox(height: Espacio.m),
       Text('Hemos enviado un código de 6 números a ${_correo.text.trim()}.', style: textos.bodyLarge),
       const SizedBox(height: Espacio.s),

@@ -12,10 +12,15 @@ import '../widgets/fila_dato.dart';
 /// blanco con borde, y deja la ficha como estaba: antes era rojo, pero en
 /// escala de grises se confundía con confirmar (revisión del 4.3).
 ///
+/// El fondo oscuro de detrás también cierra el diálogo. TalkBack lo lee al
+/// final, después de "Cancelar y volver", y antes solo decía "Cerrar"; ahora
+/// dice qué cierra (prueba con TalkBack de la semana 5).
+///
 /// Devuelve `true` si se ha confirmado.
 Future<bool> mostrarConfirmacionReserva(BuildContext context, Anuncio anuncio) async {
   final confirmado = await showDialog<bool>(
     context: context,
+    barrierLabel: 'Cerrar el resumen sin reservar',
     builder: (context) => AlertDialog(
       semanticLabel: 'Resumen de la reserva',
       scrollable: true,

@@ -23,6 +23,9 @@ Future<bool> confirmarAccion(
   final confirmado = await showDialog<bool>(
     context: context,
     barrierDismissible: cerrarTocandoFuera,
+    // Lo que lee TalkBack en el fondo que cierra el diálogo (si no, solo
+    // "Cerrar", sin decir qué cierra).
+    barrierLabel: 'Cerrar sin hacer cambios',
     builder: (context) => AlertDialog(
       semanticLabel: titulo,
       scrollable: true,

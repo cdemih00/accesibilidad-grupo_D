@@ -5,6 +5,7 @@ import '../datos/modelos.dart';
 import '../navegacion/rutas.dart';
 import '../tema/colores.dart';
 import '../tema/tema.dart';
+import '../widgets/anuncio_lector.dart';
 import '../widgets/barra_superior.dart';
 import '../widgets/campo_texto.dart';
 import '../widgets/fila_dato.dart';
@@ -15,6 +16,10 @@ import '../widgets/fila_dato.dart';
 /// María): botones blancos con borde y texto azul que envían el mensaje al
 /// pulsarlos (4.1). TalkBack lee cada mensaje con quién lo ha escrito
 /// ("Laura Gómez: ..."), no solo según el lado y el color de la burbuja.
+///
+/// Al enviar un mensaje, TalkBack dice "Mensaje enviado: ..." y el foco se
+/// queda en el botón pulsado. Antes no decía nada y el foco saltaba a otra
+/// respuesta (prueba con TalkBack de la semana 5).
 class PantallaConversacion extends StatefulWidget {
   const PantallaConversacion({super.key, required this.conversacion});
 
@@ -30,6 +35,9 @@ class _PantallaConversacionState extends State<PantallaConversacion> {
   final _mensaje = TextEditingController();
   final _desplazamiento = ScrollController();
   String? _errorMensaje;
+
+  /// Lo que dice TalkBack al enviar ("Mensaje enviado: ..."). Vacío al entrar.
+  String _anuncio = '';
 
   @override
   void initState() {
@@ -61,8 +69,18 @@ class _PantallaConversacionState extends State<PantallaConversacion> {
     }
     DatosScope.of(context, escuchar: false).enviarMensaje(widget.conversacion, texto);
     _mensaje.clear();
-    setState(() => _errorMensaje = null);
-    WidgetsBinding.instance.addPostFrameCallback((_) => _bajarDelTodo());
+    final anuncio = 'Mensaje enviado: $texto';
+    // Si se manda dos veces lo mismo, primero se vacía el anuncio para que
+    // TalkBack lo vuelva a leer (solo lee la live region cuando cambia).
+    final repetido = anuncio == _anuncio;
+    setState(() {
+      _errorMensaje = null;
+      _anuncio = repetido ? '' : anuncio;
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (repetido && mounted) setState(() => _anuncio = anuncio);
+      _bajarDelTodo();
+    });
   }
 
   @override
@@ -79,52 +97,74 @@ class _PantallaConversacionState extends State<PantallaConversacion> {
             child: ListView(
               controller: _desplazamiento,
               padding: const EdgeInsets.all(Espacio.m),
+              // Cada parte lleva su clave para que, al añadir un mensaje, la
+              // lista no vuelva a crear los botones de abajo: si se crean de
+              // nuevo, TalkBack pierde el foco y salta a otro botón.
               children: [
-                _Cabecera(anuncio: conversacion.anuncio, reserva: datos.reservaDe(conversacion.anuncio)),
+                _Cabecera(
+                  key: const ValueKey('cabecera'),
+                  anuncio: conversacion.anuncio,
+                  reserva: datos.reservaDe(conversacion.anuncio),
+                ),
                 const SizedBox(height: Espacio.m),
                 if (conversacion.mensajes.isEmpty)
                   Text(
                     'Todavía no hay mensajes. Puedes empezar con una respuesta rápida.',
+                    key: const ValueKey('sin-mensajes'),
                     style: textos.bodyMedium?.copyWith(color: ColoresApp.textoSecundario),
                   ),
-                for (final mensaje in conversacion.mensajes) _Burbuja(mensaje: mensaje, otraPersona: conversacion.con),
-                const SizedBox(height: Espacio.m),
-                Semantics(header: true, container: true, child: Text('Respuestas rápidas', style: textos.titleSmall)),
-                const SizedBox(height: Espacio.s),
-                Wrap(
-                  spacing: Espacio.s,
-                  runSpacing: Espacio.s,
+                for (final (i, mensaje) in conversacion.mensajes.indexed)
+                  _Burbuja(key: ValueKey('mensaje-$i'), mensaje: mensaje, otraPersona: conversacion.con),
+                Column(
+                  key: const ValueKey('respuestas-rapidas'),
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    for (final respuesta in _respuestasRapidas)
-                      OutlinedButton(onPressed: () => _enviar(respuesta), child: Text(respuesta)),
+                    const SizedBox(height: Espacio.m),
+                    Semantics(
+                      header: true,
+                      container: true,
+                      child: Text('Respuestas rápidas', style: textos.titleSmall),
+                    ),
+                    const SizedBox(height: Espacio.s),
+                    Wrap(
+                      spacing: Espacio.s,
+                      runSpacing: Espacio.s,
+                      children: [
+                        for (final respuesta in _respuestasRapidas)
+                          OutlinedButton(onPressed: () => _enviar(respuesta), child: Text(respuesta)),
+                      ],
+                    ),
                   ],
                 ),
               ],
             ),
           ),
-          SafeArea(
-            top: false,
-            child: Container(
-              padding: const EdgeInsets.fromLTRB(Espacio.m, Espacio.s, Espacio.m, Espacio.m),
-              decoration: const BoxDecoration(
-                color: ColoresApp.fondo,
-                border: Border(top: BorderSide(color: ColoresApp.separador)),
-              ),
-              child: CampoTexto(
-                etiqueta: 'Mensaje',
-                controlador: _mensaje,
-                pista: 'Escribe tu mensaje',
-                lineasMinimas: 1,
-                lineasMaximas: 4,
-                mayusculas: TextCapitalization.sentences,
-                error: _errorMensaje,
-                alCambiar: (_) {
-                  if (_errorMensaje != null) setState(() => _errorMensaje = null);
-                },
-                alLado: FilledButton.icon(
-                  onPressed: () => _enviar(_mensaje.text),
-                  icon: const Icon(Icons.send),
-                  label: const Text('Enviar'),
+          AnuncioLector(
+            texto: _anuncio,
+            child: SafeArea(
+              top: false,
+              child: Container(
+                padding: const EdgeInsets.fromLTRB(Espacio.m, Espacio.s, Espacio.m, Espacio.m),
+                decoration: const BoxDecoration(
+                  color: ColoresApp.fondo,
+                  border: Border(top: BorderSide(color: ColoresApp.separador)),
+                ),
+                child: CampoTexto(
+                  etiqueta: 'Mensaje',
+                  controlador: _mensaje,
+                  pista: 'Escribe tu mensaje',
+                  lineasMinimas: 1,
+                  lineasMaximas: 4,
+                  mayusculas: TextCapitalization.sentences,
+                  error: _errorMensaje,
+                  alCambiar: (_) {
+                    if (_errorMensaje != null) setState(() => _errorMensaje = null);
+                  },
+                  alLado: FilledButton.icon(
+                    onPressed: () => _enviar(_mensaje.text),
+                    icon: const Icon(Icons.send),
+                    label: const Text('Enviar'),
+                  ),
                 ),
               ),
             ),
@@ -138,7 +178,7 @@ class _PantallaConversacionState extends State<PantallaConversacion> {
 /// De qué material va el chat y, si hay reserva, acceso a Mis reservas (como
 /// en el wireframe del chat).
 class _Cabecera extends StatelessWidget {
-  const _Cabecera({required this.anuncio, required this.reserva});
+  const _Cabecera({super.key, required this.anuncio, required this.reserva});
 
   final Anuncio anuncio;
   final Reserva? reserva;
@@ -188,7 +228,7 @@ class _Cabecera extends StatelessWidget {
 }
 
 class _Burbuja extends StatelessWidget {
-  const _Burbuja({required this.mensaje, required this.otraPersona});
+  const _Burbuja({super.key, required this.mensaje, required this.otraPersona});
 
   final Mensaje mensaje;
   final String otraPersona;
@@ -196,9 +236,11 @@ class _Burbuja extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (mensaje.esAviso) {
-      return Semantics(
-        label: 'Aviso: ${mensaje.texto}',
-        excludeSemantics: true,
+      // TalkBack no lee el mensaje automático ("Reserva confirmada: ..."):
+      // lo mismo ya está en la tarjeta de arriba y en el aviso que sale al
+      // entrar. Antes "Reserva confirmada" se oía tres veces seguidas
+      // (prueba con TalkBack de la semana 5).
+      return ExcludeSemantics(
         child: Padding(
           padding: const EdgeInsets.only(bottom: Espacio.s),
           child: Row(

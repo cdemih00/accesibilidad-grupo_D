@@ -23,7 +23,7 @@ class FotoMaterial extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          MarcoFoto(icono: foto.icono, alto: 176),
+          MarcoFoto(imagen: foto.imagen, alto: 176),
           const SizedBox(height: Espacio.s),
           Text(
             foto.descripcion,
@@ -35,23 +35,44 @@ class FotoMaterial extends StatelessWidget {
   }
 }
 
-/// Recuadro gris claro con un icono que hace de foto en esta versión sin
-/// imágenes. Es decorativo: quien lo usa decide qué tiene que leer TalkBack.
+/// La imagen de una foto, recortada para llenar el recuadro y con las esquinas
+/// redondeadas. No se lee: quien lo usa decide qué tiene que leer TalkBack.
+/// Si no hay imagen o no carga, se queda el recuadro gris con un icono.
 class MarcoFoto extends StatelessWidget {
-  const MarcoFoto({super.key, required this.icono, this.alto = 176, this.ancho});
+  const MarcoFoto({super.key, required this.imagen, this.alto = 176, this.ancho});
 
-  final IconData icono;
+  final String? imagen;
   final double alto;
   final double? ancho;
 
   @override
   Widget build(BuildContext context) {
+    final sinImagen = Container(
+      color: ColoresApp.separador,
+      alignment: Alignment.center,
+      child: Icon(Icons.photo_outlined, size: alto * 0.4, color: ColoresApp.textoSecundario),
+    );
     return ExcludeSemantics(
-      child: Container(
-        height: alto,
-        width: ancho,
-        decoration: BoxDecoration(color: ColoresApp.separador, borderRadius: BorderRadius.circular(12)),
-        child: Icon(icono, size: alto * 0.4, color: ColoresApp.textoSecundario),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(12),
+        child: SizedBox(
+          height: alto,
+          width: ancho,
+          child: imagen == null
+              ? sinImagen
+              : Image.asset(
+                  imagen!,
+                  fit: BoxFit.cover,
+                  // En las miniaturas de las listas se decodifica más pequeña
+                  // (el doble del recuadro, para que el recorte no pierda
+                  // nitidez) en vez de a 1024 px, para no gastar memoria.
+                  cacheWidth: ancho == null ? null : (ancho! * 2 * MediaQuery.devicePixelRatioOf(context)).round(),
+                  // Mientras carga, el recuadro gris en vez de un hueco en blanco.
+                  frameBuilder: (_, hijo, fotograma, sincrona) =>
+                      fotograma == null && !sincrona ? const ColoredBox(color: ColoresApp.separador) : hijo,
+                  errorBuilder: (_, _, _) => sinImagen,
+                ),
+        ),
       ),
     );
   }

@@ -1,5 +1,3 @@
-import 'package:flutter/material.dart';
-
 import 'modelos.dart';
 
 // Datos inventados para probar la aplicación sin base de datos. Salen de la
@@ -19,8 +17,8 @@ List<Anuncio> anunciosDePrueba() => [
         entrega: 'Biblioteca del campus',
         dueno: 'Laura Gómez',
         fotos: const [
-          Foto(descripcion: 'Cámara negra con el objetivo puesto, vista de frente.'),
-          Foto(descripcion: 'Parte de atrás de la cámara, con la pantalla y los botones.', icono: Icons.camera_rear_outlined),
+          Foto(descripcion: 'Cámara réflex negra con el objetivo puesto, vista de frente sobre una mesa.', imagen: 'assets/fotos/camara_frente.webp'),
+          Foto(descripcion: 'Parte de atrás de la cámara, con la pantalla, el visor y una columna de botones.', imagen: 'assets/fotos/camara_atras.jpg'),
         ],
       ),
       Anuncio(
@@ -34,14 +32,14 @@ List<Anuncio> anunciosDePrueba() => [
         entrega: 'Biblioteca de la Facultad de Económicas',
         dueno: 'Ana Martín',
         fotos: const [
-          Foto(descripcion: 'Portada azul del libro con el título en letras blancas.', icono: Icons.menu_book_outlined),
+          Foto(descripcion: 'Libro de tapa dura gris oscuro sobre una mesa de madera, con una pinza roja para marcar la página.', imagen: 'assets/fotos/libro_contabilidad.jpg'),
         ],
       ),
       Anuncio(
         id: 'a3',
         nombre: 'Foco LED con trípode',
         paraQueSirve: 'Luz continua para grabar vídeo o hacer fotos en interior.',
-        descripcion: 'Foco de 60 W con regulador de intensidad y trípode que llega a 2 metros.',
+        descripcion: 'Foco con pantalla difusora, regulador de intensidad y trípode que llega a 2 metros.',
         categoria: Categoria.fotografia,
         tipo: TipoCesion.alquiler,
         precio: 3,
@@ -49,14 +47,14 @@ List<Anuncio> anunciosDePrueba() => [
         entrega: 'Facultad de Comunicación',
         dueno: 'Pablo Ruiz',
         fotos: const [
-          Foto(descripcion: 'Foco cuadrado de luz blanca montado en un trípode negro.', icono: Icons.light_outlined),
+          Foto(descripcion: 'Foco con una pantalla cuadrada de luz blanca, montado en un trípode negro sobre fondo gris.', imagen: 'assets/fotos/foco_led.webp'),
         ],
       ),
       Anuncio(
         id: 'a4',
         nombre: 'Calculadora científica',
         paraQueSirve: 'Para los exámenes de Matemáticas, Física y Estadística (es un modelo permitido).',
-        descripcion: 'Casio fx-570SP X II con su tapa. Pilas nuevas.',
+        descripcion: 'Calculadora científica con su tapa. Pilas nuevas.',
         categoria: Categoria.calculadoras,
         tipo: TipoCesion.alquiler,
         precio: 1,
@@ -64,14 +62,14 @@ List<Anuncio> anunciosDePrueba() => [
         entrega: 'Cafetería del aulario',
         dueno: 'Diego Fernández',
         fotos: const [
-          Foto(descripcion: 'Calculadora gris con la pantalla grande y la tapa negra al lado.', icono: Icons.calculate_outlined),
+          Foto(descripcion: 'Calculadora científica azul y gris metida en su tapa negra, sobre una mesa de madera.', imagen: 'assets/fotos/calculadora.jpg'),
         ],
       ),
       Anuncio(
         id: 'a5',
         nombre: 'Micrófono de corbata',
         paraQueSirve: 'Para grabar la voz con buen sonido en entrevistas y vídeos.',
-        descripcion: 'Micrófono de solapa con 6 metros de cable y adaptador para el móvil.',
+        descripcion: 'Micrófono de solapa con pinza, espuma y 6 metros de cable.',
         categoria: Categoria.fotografia,
         tipo: TipoCesion.prestamo,
         fechas: 'Entre semana',
@@ -79,7 +77,7 @@ List<Anuncio> anunciosDePrueba() => [
         dueno: 'Lucía Prieto',
         estado: EstadoMaterial.reservado,
         fotos: const [
-          Foto(descripcion: 'Micrófono pequeño negro con una pinza y el cable enrollado.', icono: Icons.mic_none_outlined),
+          Foto(descripcion: 'Micrófono pequeño negro con su pinza y una espuma, apoyado en la esquina de un portátil.', imagen: 'assets/fotos/microfono.jpg'),
         ],
       ),
       Anuncio(
@@ -93,7 +91,7 @@ List<Anuncio> anunciosDePrueba() => [
         entrega: 'Facultad de Económicas',
         dueno: 'Sergio Alonso',
         fotos: const [
-          Foto(descripcion: 'Cuaderno de apuntes encuadernado con espiral y tapa transparente.', icono: Icons.description_outlined),
+          Foto(descripcion: 'Montón de apuntes encuadernados con espiral, vistos de lado sobre un fondo azul.', imagen: 'assets/fotos/apuntes.webp'),
         ],
       ),
       Anuncio(
@@ -108,7 +106,7 @@ List<Anuncio> anunciosDePrueba() => [
         dueno: 'Irene Castro',
         estado: EstadoMaterial.reservado,
         fotos: const [
-          Foto(descripcion: 'Bata blanca de manga larga colgada en una percha.', icono: Icons.checkroom_outlined),
+          Foto(descripcion: 'Bata blanca de manga larga colgada en una percha, con unos papeles en el bolsillo.', imagen: 'assets/fotos/bata.jpg'),
         ],
       ),
       Anuncio(
@@ -123,7 +121,7 @@ List<Anuncio> anunciosDePrueba() => [
         dueno: 'Ana Martín',
         estado: EstadoMaterial.reservado,
         fotos: const [
-          Foto(descripcion: 'Libro de tapa verde con gráficos de barras en la portada.', icono: Icons.menu_book_outlined),
+          Foto(descripcion: 'Libro de tapa dura roja, sostenido con la mano delante de una estantería con más libros.', imagen: 'assets/fotos/libro_estadistica.jpg'),
         ],
       ),
       // Anuncios publicados por la persona que usa la aplicación (P9).
@@ -139,14 +137,14 @@ List<Anuncio> anunciosDePrueba() => [
         dueno: 'Tú',
         esMio: true,
         fotos: const [
-          Foto(descripcion: 'Tableta negra rectangular con el lápiz encima.', icono: Icons.draw_outlined),
+          Foto(descripcion: 'Tableta gráfica negra con el lápiz encima, delante del teclado de un portátil.', imagen: 'assets/fotos/tableta.jpg'),
         ],
       ),
       Anuncio(
         id: 'm2',
         nombre: 'Trípode de fotografía',
         paraQueSirve: 'Para que la cámara o el móvil no se muevan al grabar.',
-        descripcion: 'Trípode de aluminio de 1,5 metros con funda.',
+        descripcion: 'Trípode de aluminio de 1,5 metros con rótula.',
         categoria: Categoria.fotografia,
         tipo: TipoCesion.alquiler,
         precio: 2,
@@ -156,7 +154,7 @@ List<Anuncio> anunciosDePrueba() => [
         esMio: true,
         estado: EstadoMaterial.reservado,
         fotos: const [
-          Foto(descripcion: 'Trípode plegado dentro de una funda negra.', icono: Icons.videocam_outlined),
+          Foto(descripcion: 'Trípode negro abierto, con las tres patas extendidas, sobre fondo blanco.', imagen: 'assets/fotos/tripode.jpg'),
         ],
       ),
     ];

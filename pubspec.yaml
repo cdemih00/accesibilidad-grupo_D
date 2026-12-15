@@ -26,6 +26,11 @@ dev_dependencies:
 flutter:
   uses-material-design: true
 
+  # Fotos de los anuncios de prueba: de uso libre, con su autor y licencia en
+  # CREDITOS_FOTOS.md.
+  assets:
+    - assets/fotos/
+
   # Lexend (apartado 4.1): letras que no se confunden entre sí, como I y l.
   # Licencia SIL Open Font License 1.1 (assets/fuentes/OFL.txt).
   fonts:

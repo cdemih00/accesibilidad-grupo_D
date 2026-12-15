@@ -37,9 +37,9 @@ class PantallaPublicarMaterial extends StatefulWidget {
 
 /// Foto que se está añadiendo, con su campo de descripción.
 class _FotoNueva {
-  _FotoNueva(this.icono, [String descripcion = '']) : descripcion = TextEditingController(text: descripcion);
+  _FotoNueva(this.imagen, [String descripcion = '']) : descripcion = TextEditingController(text: descripcion);
 
-  final IconData icono;
+  final String? imagen;
   final TextEditingController descripcion;
   final foco = FocusNode();
 
@@ -129,7 +129,7 @@ class _PantallaPublicarMaterialState extends State<PantallaPublicarMaterial> {
 
   BorradorAnuncio _comoBorrador() => BorradorAnuncio(
         paso: _paso,
-        fotos: [for (final foto in _fotos) Foto(descripcion: foto.descripcion.text, icono: foto.icono)],
+        fotos: [for (final foto in _fotos) Foto(descripcion: foto.descripcion.text, imagen: foto.imagen)],
         nombre: _nombre.text,
         paraQueSirve: _paraQueSirve.text,
         descripcion: _descripcion.text,
@@ -142,7 +142,7 @@ class _PantallaPublicarMaterialState extends State<PantallaPublicarMaterial> {
 
   void _cargar(BorradorAnuncio borrador) {
     _paso = borrador.paso;
-    _fotos.addAll([for (final foto in borrador.fotos) _FotoNueva(foto.icono, foto.descripcion)]);
+    _fotos.addAll([for (final foto in borrador.fotos) _FotoNueva(foto.imagen, foto.descripcion)]);
     _nombre.text = borrador.nombre;
     _paraQueSirve.text = borrador.paraQueSirve;
     _descripcion.text = borrador.descripcion;
@@ -270,7 +270,7 @@ class _PantallaPublicarMaterialState extends State<PantallaPublicarMaterial> {
     await Future<void>.delayed(_esperaAlPublicar);
     if (!mounted) return;
 
-    final fotos = [for (final foto in _fotos) Foto(descripcion: foto.descripcion.text.trim(), icono: foto.icono)];
+    final fotos = [for (final foto in _fotos) Foto(descripcion: foto.descripcion.text.trim(), imagen: foto.imagen)];
     final precio = _tipo == TipoCesion.alquiler ? _leerPrecio()! : 0.0;
     _terminado = true;
 
@@ -315,8 +315,8 @@ class _PantallaPublicarMaterialState extends State<PantallaPublicarMaterial> {
   // Fotos (RF9). En esta versión no se abre la cámara: se añade una de ejemplo.
   // ---------------------------------------------------------------------------
 
-  void _anadirFoto(IconData icono) {
-    final foto = _FotoNueva(icono);
+  void _anadirFoto(String imagen) {
+    final foto = _FotoNueva(imagen);
     setState(() {
       _fotos.add(foto);
       _errorFotos = null;
@@ -459,12 +459,12 @@ class _PantallaPublicarMaterialState extends State<PantallaPublicarMaterial> {
         runSpacing: Espacio.s,
         children: [
           OutlinedButton.icon(
-            onPressed: () => _anadirFoto(Icons.photo_camera_outlined),
+            onPressed: () => _anadirFoto('assets/fotos/ejemplo_auriculares.jpg'),
             icon: const Icon(Icons.photo_camera_outlined),
             label: const Text('Hacer foto'),
           ),
           OutlinedButton.icon(
-            onPressed: () => _anadirFoto(Icons.photo_library_outlined),
+            onPressed: () => _anadirFoto('assets/fotos/ejemplo_mochila.jpg'),
             icon: const Icon(Icons.photo_library_outlined),
             label: const Text('Elegir de la galería'),
           ),
@@ -472,7 +472,8 @@ class _PantallaPublicarMaterialState extends State<PantallaPublicarMaterial> {
       ),
       const SizedBox(height: Espacio.s),
       Text(
-        'Versión de prueba: no se abre la cámara, se añade una foto de ejemplo.',
+        'Versión de prueba: no se abre la cámara. "Hacer foto" añade una foto de ejemplo de unos auriculares '
+        'y "Elegir de la galería", una de una mochila.',
         style: textos.bodySmall?.copyWith(color: ColoresApp.textoSecundario),
       ),
     ];
@@ -495,7 +496,7 @@ class _PantallaPublicarMaterialState extends State<PantallaPublicarMaterial> {
               child: Text('Foto $numero', style: Theme.of(context).textTheme.titleSmall),
             ),
             const SizedBox(height: Espacio.s),
-            MarcoFoto(icono: foto.icono, alto: 120),
+            MarcoFoto(imagen: foto.imagen, alto: 160),
             const SizedBox(height: Espacio.m),
             CampoTexto(
               etiqueta: 'Qué se ve en la foto $numero',

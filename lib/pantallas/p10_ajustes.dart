@@ -83,6 +83,18 @@ class PantallaAjustes extends StatelessWidget {
               label: const Text('Cerrar sesión'),
             ),
           ),
+          const Divider(),
+          // Las dos fotos CC BY-SA piden citar al autor dentro de la aplicación.
+          // El resto de créditos está en CREDITOS_FOTOS.md.
+          const _Apartado('Sobre la aplicación'),
+          const ListTile(
+            leading: ExcludeSemantics(child: Icon(Icons.photo_library_outlined)),
+            title: Text('Fotos de los anuncios'),
+            subtitle: Text(
+              'Son fotos de uso libre (CC0), salvo la bata, de Samir (CC BY-SA 3.0), y el trípode, '
+              'de Ashley Pomeroy (CC BY-SA 4.0), las dos de Wikimedia Commons.',
+            ),
+          ),
         ],
       ),
     );

@@ -21,7 +21,7 @@ class TarjetaAnuncio extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textos = Theme.of(context).textTheme;
-    final icono = anuncio.fotos.isEmpty ? Icons.photo_outlined : anuncio.fotos.first.icono;
+    final imagen = anuncio.fotos.isEmpty ? null : anuncio.fotos.first.imagen;
 
     return Card(
       child: MergeSemantics(
@@ -35,7 +35,7 @@ class TarjetaAnuncio extends StatelessWidget {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  MarcoFoto(icono: icono, alto: 72, ancho: 72),
+                  MarcoFoto(imagen: imagen, alto: 72, ancho: 72),
                   const SizedBox(width: Espacio.m),
                   Expanded(
                     child: Column(

@@ -35,6 +35,7 @@ lib/
   pantallas/                una pantalla por archivo, con el número del inventario
   widgets/                  piezas que se repiten (barra de arriba, campo de texto, barra de opciones, estado, carga...)
 assets/fuentes/             tipografía Lexend y su licencia (SIL Open Font License)
+assets/fotos/               fotos de uso libre de los anuncios de prueba (autores en CREDITOS_FOTOS.md)
 test/
   contraste_test.dart       contraste de la paleta (PASS/FAIL)
   accesibilidad_test.dart   guías de accesibilidad de Flutter en cada pantalla

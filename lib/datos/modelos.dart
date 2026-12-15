@@ -1,5 +1,3 @@
-import 'package:flutter/material.dart';
-
 /// Tipo de cesión del material (RF3, RF4).
 enum TipoCesion {
   prestamo('Préstamo gratuito'),
@@ -30,13 +28,15 @@ enum Categoria {
   final String texto;
 }
 
-/// Foto de un anuncio. No hay imágenes de verdad, se dibuja un icono; lo que
-/// cuenta es la descripción, que es lo que lee TalkBack (R7, RF9, RNF9).
+/// Foto de un anuncio. La descripción es lo que lee TalkBack (R7, RF9, RNF9),
+/// así que tiene que contar lo que se ve en la imagen.
 class Foto {
-  const Foto({required this.descripcion, this.icono = Icons.photo_camera_outlined});
+  const Foto({required this.descripcion, this.imagen});
 
   final String descripcion;
-  final IconData icono;
+
+  /// Ruta de la imagen en assets/fotos. Sin imagen se dibuja un recuadro gris.
+  final String? imagen;
 }
 
 /// Anuncio de un material (los de otras personas y los míos).

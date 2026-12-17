@@ -88,7 +88,15 @@ class CampoTexto extends StatelessWidget {
           enableSuggestions: !oculto,
           inputFormatters: formateadores,
           onChanged: (valor) {
-            estado.didChange(valor);
+            // Si había un error, se quita al empezar a escribir y se vuelve a
+            // comprobar al pulsar el botón. Antes se comprobaba con cada
+            // letra y, como el error es una live region, TalkBack lo decía a
+            // mitad de escribir cada vez que cambiaba (prueba del 16/12).
+            if (estado.hasError) {
+              estado.reset();
+            } else {
+              estado.didChange(valor);
+            }
             alCambiar?.call(valor);
           },
           onSubmitted: alEnviar,

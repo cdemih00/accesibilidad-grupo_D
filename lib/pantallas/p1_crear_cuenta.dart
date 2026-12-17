@@ -41,17 +41,30 @@ class _PantallaCrearCuentaState extends State<PantallaCrearCuenta> {
   bool _verContrasena = false;
   String? _errorCodigo;
 
+  /// Foco del título del paso. Al cambiar de paso se lleva ahí a TalkBack: si
+  /// no, el foco caía a mitad de pantalla y se saltaba el título y la frase
+  /// de "Hemos enviado un código…" (prueba del 16/12).
+  final _focoPaso = FocusNode(debugLabel: 'Título del paso');
+
+  void _cambiarPaso(bool codigoEnviado) {
+    setState(() => _codigoEnviado = codigoEnviado);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _focoPaso.requestFocus();
+    });
+  }
+
   @override
   void dispose() {
     _correo.dispose();
     _contrasena.dispose();
     _codigo.dispose();
+    _focoPaso.dispose();
     super.dispose();
   }
 
   void _enviarCodigo() {
     if (!_formulario.currentState!.validate()) return;
-    setState(() => _codigoEnviado = true);
+    _cambiarPaso(true);
     mostrarMensaje(context, 'Te hemos enviado un código a ${_correo.text.trim()}.');
   }
 
@@ -71,7 +84,7 @@ class _PantallaCrearCuentaState extends State<PantallaCrearCuenta> {
       // "Atrás" en el paso del código vuelve a los datos sin perderlos.
       canPop: !_codigoEnviado,
       onPopInvokedWithResult: (salio, _) {
-        if (!salio) setState(() => _codigoEnviado = false);
+        if (!salio) _cambiarPaso(false);
       },
       child: Scaffold(
         appBar: barraSuperior(context, 'Crear cuenta'),
@@ -94,12 +107,15 @@ class _PantallaCrearCuentaState extends State<PantallaCrearCuenta> {
         header: true,
         headingLevel: 2,
         container: true,
-        child: Text('Paso 1 de 2: tus datos', style: textos.titleMedium),
+        child: Focus(focusNode: _focoPaso, child: Text('Paso 1 de 2: tus datos', style: textos.titleMedium)),
       ),
       const SizedBox(height: Espacio.l),
       Form(
         key: _formulario,
-        autovalidateMode: AutovalidateMode.onUserInteractionIfError,
+        // Se comprueba solo al pulsar el botón (ver CampoTexto): si se
+        // comprobara al escribir, TalkBack repetiría el error a mitad de
+        // escribir (prueba del 17/12).
+        autovalidateMode: AutovalidateMode.disabled,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -155,7 +171,10 @@ class _PantallaCrearCuentaState extends State<PantallaCrearCuenta> {
         header: true,
         headingLevel: 2,
         container: true,
-        child: Text('Paso 2 de 2: código de verificación', style: textos.titleMedium),
+        child: Focus(
+          focusNode: _focoPaso,
+          child: Text('Paso 2 de 2: código de verificación', style: textos.titleMedium),
+        ),
       ),
       const SizedBox(height: Espacio.m),
       Text('Hemos enviado un código de 6 números a ${_correo.text.trim()}.', style: textos.bodyLarge),
@@ -196,7 +215,7 @@ class _PantallaCrearCuentaState extends State<PantallaCrearCuenta> {
             label: const Text('Pedir otro código'),
           ),
           OutlinedButton.icon(
-            onPressed: () => setState(() => _codigoEnviado = false),
+            onPressed: () => _cambiarPaso(false),
             icon: const Icon(Icons.edit_outlined),
             label: const Text('Cambiar el correo'),
           ),

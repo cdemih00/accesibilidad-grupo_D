@@ -51,7 +51,10 @@ class _PantallaIniciarSesionState extends State<PantallaIniciarSesion> {
         child: AutofillGroup(
           child: Form(
             key: _formulario,
-            autovalidateMode: AutovalidateMode.onUserInteractionIfError,
+            // Se comprueba solo al pulsar el botón (ver CampoTexto): si se
+            // comprobara al escribir, TalkBack repetiría el error a mitad de
+            // escribir (prueba del 17/12).
+            autovalidateMode: AutovalidateMode.disabled,
             child: ListView(
               padding: const EdgeInsets.all(Espacio.m),
               children: [

@@ -63,6 +63,9 @@ class _PantallaPublicarMaterialState extends State<PantallaPublicarMaterial> {
   late DatosApp _datos;
   int _paso = 0;
 
+  /// Foco del título del paso, para llevar ahí a TalkBack al cambiar de paso.
+  final _focoPaso = FocusNode(debugLabel: 'Título del paso');
+
   /// Se ha entrado en un paso desde "Editar" en la revisión: al terminarlo se
   /// vuelve directamente a la revisión.
   bool _desdeRevision = false;
@@ -117,6 +120,7 @@ class _PantallaPublicarMaterialState extends State<PantallaPublicarMaterial> {
     for (final campo in _campos) {
       campo.dispose();
     }
+    _focoPaso.dispose();
     super.dispose();
   }
 
@@ -202,9 +206,19 @@ class _PantallaPublicarMaterialState extends State<PantallaPublicarMaterial> {
     }
   }
 
+  /// Cambia de paso y lleva el foco al título del paso ("Paso 2 de 3:
+  /// Descripción"), que TalkBack lee. Antes, al cambiar de paso el foco se
+  /// perdía y TalkBack acababa fuera de la aplicación (prueba del 16/12).
+  void _cambiarPaso(VoidCallback cambio) {
+    setState(cambio);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _focoPaso.requestFocus();
+    });
+  }
+
   void _siguiente() {
     if (!_validarPaso()) return;
-    setState(() {
+    _cambiarPaso(() {
       _paso = _desdeRevision ? _revision : _paso + 1;
       if (_paso == _revision) _desdeRevision = false;
     });
@@ -213,7 +227,7 @@ class _PantallaPublicarMaterialState extends State<PantallaPublicarMaterial> {
   /// "Anterior" y el botón de atrás del móvil retroceden un paso (o vuelven a
   /// la revisión si se había entrado desde "Editar").
   void _atras() {
-    setState(() {
+    _cambiarPaso(() {
       if (_desdeRevision) {
         _paso = _revision;
         _desdeRevision = false;
@@ -226,7 +240,7 @@ class _PantallaPublicarMaterialState extends State<PantallaPublicarMaterial> {
   bool get _atrasSaleDeLaPantalla => _editando ? (_paso == _revision && !_desdeRevision) : _paso == 0;
 
   void _editarPaso(int paso) {
-    setState(() {
+    _cambiarPaso(() {
       _paso = paso;
       _desdeRevision = true;
     });
@@ -253,7 +267,7 @@ class _PantallaPublicarMaterialState extends State<PantallaPublicarMaterial> {
     final incompleto = _primerPasoIncompleto();
     if (incompleto != null) {
       // Se lleva a la persona al paso que falta y se le enseña el error.
-      setState(() {
+      _cambiarPaso(() {
         _paso = incompleto;
         _desdeRevision = true;
       });
@@ -368,7 +382,7 @@ class _PantallaPublicarMaterialState extends State<PantallaPublicarMaterial> {
           bottomNavigationBar: _editando ? null : const BarraOpciones(actual: SeccionBarra.publicar),
           body: Column(
             children: [
-              _Progreso(paso: _paso, pasos: _pasos, editando: _editando),
+              _Progreso(paso: _paso, pasos: _pasos, editando: _editando, foco: _focoPaso),
               Expanded(
                 child: ListView(
                   // Una lista nueva por paso para empezar arriba del todo.
@@ -554,7 +568,10 @@ class _PantallaPublicarMaterialState extends State<PantallaPublicarMaterial> {
     return [
       Form(
         key: _formDescripcion,
-        autovalidateMode: AutovalidateMode.onUserInteractionIfError,
+        // Se comprueba solo al pulsar el botón (ver CampoTexto): si se
+        // comprobara al escribir, TalkBack repetiría el error a mitad de
+        // escribir (prueba del 17/12).
+        autovalidateMode: AutovalidateMode.disabled,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -620,7 +637,10 @@ class _PantallaPublicarMaterialState extends State<PantallaPublicarMaterial> {
     return [
       Form(
         key: _formCondiciones,
-        autovalidateMode: AutovalidateMode.onUserInteractionIfError,
+        // Se comprueba solo al pulsar el botón (ver CampoTexto): si se
+        // comprobara al escribir, TalkBack repetiría el error a mitad de
+        // escribir (prueba del 17/12).
+        autovalidateMode: AutovalidateMode.disabled,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -718,14 +738,17 @@ class _PantallaPublicarMaterialState extends State<PantallaPublicarMaterial> {
   }
 }
 
-/// "Paso 2 de 3: Descripción" con una barra de progreso. El texto se anuncia
-/// al cambiar de paso para que con TalkBack se sepa dónde se está.
+/// "Paso 2 de 3: Descripción" con una barra de progreso. Es un encabezado y,
+/// al cambiar de paso, se le da el foco ([foco]) para que TalkBack lo lea y
+/// siga desde ahí. Antes era una live region: se leía al entrar en la
+/// pantalla, antes que el título, y no evitaba que el foco se perdiera.
 class _Progreso extends StatelessWidget {
-  const _Progreso({required this.paso, required this.pasos, required this.editando});
+  const _Progreso({required this.paso, required this.pasos, required this.editando, required this.foco});
 
   final int paso;
   final List<String> pasos;
   final bool editando;
+  final FocusNode foco;
 
   @override
   Widget build(BuildContext context) {
@@ -743,7 +766,12 @@ class _Progreso extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Semantics(liveRegion: true, child: Text(texto, style: Theme.of(context).textTheme.titleMedium)),
+          Semantics(
+            header: true,
+            headingLevel: 2,
+            container: true,
+            child: Focus(focusNode: foco, child: Text(texto, style: Theme.of(context).textTheme.titleMedium)),
+          ),
           const SizedBox(height: Espacio.s),
           // El texto ya dice el paso; la barra es solo visual.
           ExcludeSemantics(

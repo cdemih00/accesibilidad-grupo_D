@@ -1,15 +1,25 @@
+import 'dart:ui' show Tristate;
+
+import 'package:emprestapp/datos/datos_app.dart';
 import 'package:emprestapp/datos/modelos.dart';
+import 'package:emprestapp/pantallas/p1_crear_cuenta.dart';
 import 'package:emprestapp/pantallas/p3_buscar_material.dart';
 import 'package:emprestapp/pantallas/p4_detalle_material.dart';
 import 'package:emprestapp/pantallas/p5_conversacion.dart';
+import 'package:emprestapp/pantallas/p7_publicar_material.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'utilidades.dart';
 
-/// Los cuatro problemas que salieron en la primera prueba con TalkBack de la
-/// semana 5 (recorrido 2 en un Samsung Galaxy A35) y que ya están corregidos.
+/// Los problemas que salieron en las pruebas con TalkBack en un Samsung
+/// Galaxy A35 (recorrido 2 el 30/11 y recorridos 1 y 3 el 16/12) y que ya
+/// están corregidos.
 void main() {
+  comprobarBotones();
+  comprobarPasos();
+
   testWidgets('P3 · Al entrar no se anuncia nada; el número de resultados se anuncia al buscar', (tester) async {
     usarPantallaDeMovil(tester);
     final semantica = tester.ensureSemantics();
@@ -156,6 +166,104 @@ void main() {
     expect(nivel(anuncio.nombre), 2);
     expect(nivel('Para qué sirve'), 3);
     expect(nivel('Condiciones'), 3);
+    semantica.dispose();
+  });
+}
+
+/// Prueba del 16/12: la barra de abajo decía «Publicar, Botón» pero TalkBack
+/// no podía activarla. Todo lo que TalkBack anuncia como botón tiene que
+/// poder pulsarse desde TalkBack, en todas las pantallas.
+void comprobarBotones() {
+  for (final MapEntry(key: nombre, value: crearPantalla) in pantallasDeLaApp.entries) {
+    testWidgets('$nombre · todo lo que se anuncia como botón se puede activar con TalkBack', (tester) async {
+      usarPantallaDeMovil(tester);
+      final semantica = tester.ensureSemantics();
+      final datos = datosConSesion();
+      await tester.pumpWidget(appDePrueba(datos, crearPantalla(datos)));
+      await tester.pumpAndSettle();
+
+      final sinAccion = find.semantics
+          .byPredicate((nodo) {
+            final d = nodo.getSemanticsData();
+            return d.flagsCollection.isButton && !d.hasAction(SemanticsAction.tap) && d.flagsCollection.isEnabled != Tristate.isFalse;
+          })
+          .evaluate()
+          .map((nodo) => nodo.label)
+          .toList();
+      expect(sinAccion, isEmpty, reason: 'Botones que TalkBack no puede activar: $sinAccion');
+      semantica.dispose();
+    });
+  }
+}
+
+/// Prueba del 16/12 (recorridos 1 y 3): al cambiar de paso el foco se perdía
+/// (en Publicar acababa fuera de la aplicación) y el error del correo se
+/// repetía a mitad de escribir.
+void comprobarPasos() {
+  bool tieneElFoco(WidgetTester tester, String texto) =>
+      tester.getSemantics(find.text(texto)).getSemanticsData().flagsCollection.isFocused == Tristate.isTrue;
+
+  testWidgets('P1 · El error del correo no se repite mientras se escribe', (tester) async {
+    usarPantallaDeMovil(tester, alto: 2000);
+    final semantica = tester.ensureSemantics();
+    await tester.pumpWidget(appDePrueba(DatosApp(), const PantallaCrearCuenta()));
+    await tester.tap(boton('Enviar código'));
+    await tester.pumpAndSettle();
+    expect(find.text('Escribe tu correo de la universidad.'), findsOneWidget);
+
+    // Al escribir se quita el error y no vuelve con las letras siguientes,
+    // aunque la contraseña siga con el suyo. En el móvil, el 17/12, volvía a
+    // salir desde la segunda letra porque el formulario lo comprobaba todo.
+    for (final escrito in ['p', 'pe', 'pepe@', 'pepe@gmail.com']) {
+      await tester.enterText(campo('Correo de la universidad'), escrito);
+      await tester.pumpAndSettle();
+      expect(find.text('Escribe tu correo de la universidad.'), findsNothing);
+      expect(find.textContaining('Ese correo no es de la universidad'), findsNothing);
+      expect(anunciosTalkBack().where((a) => a.contains('correo')), isEmpty);
+    }
+
+    // Se vuelve a comprobar al pulsar el botón.
+    await tester.tap(boton('Enviar código'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Ese correo no es de la universidad'), findsOneWidget);
+    semantica.dispose();
+  });
+
+  testWidgets('P1 · Al pasar al paso del código, el foco va a su título', (tester) async {
+    usarPantallaDeMovil(tester, alto: 2000);
+    final semantica = tester.ensureSemantics();
+    await tester.pumpWidget(appDePrueba(DatosApp(), const PantallaCrearCuenta()));
+    await tester.enterText(campo('Correo de la universidad'), 'maria@estudiantes.unileon.es');
+    await tester.enterText(campo('Contraseña'), 'contrasena123');
+    await tester.tap(boton('Enviar código'));
+    await tester.pumpAndSettle();
+    expect(tieneElFoco(tester, 'Paso 2 de 2: código de verificación'), isTrue);
+
+    await tester.tap(boton('Cambiar el correo'));
+    await tester.pumpAndSettle();
+    expect(tieneElFoco(tester, 'Paso 1 de 2: tus datos'), isTrue);
+    semantica.dispose();
+  });
+
+  testWidgets('P7 · Al entrar no se anuncia el paso y al cambiar de paso el foco va a su título', (tester) async {
+    usarPantallaDeMovil(tester, alto: 2000);
+    final semantica = tester.ensureSemantics();
+    await tester.pumpWidget(appDePrueba(datosConSesion(), const PantallaPublicarMaterial()));
+    await tester.pumpAndSettle();
+    // Antes "Paso 1 de 3: Fotos" se leía al entrar, antes que el título.
+    expect(anunciosTalkBack(), isEmpty);
+    expect(tester.getSemantics(find.text('Paso 1 de 3: Fotos')), isSemantics(isHeader: true));
+
+    await tester.tap(boton('Hacer foto'));
+    await tester.pumpAndSettle();
+    await tester.enterText(campo('Qué se ve en la foto 1'), 'Auriculares negros encima de una mesa');
+    await tester.tap(boton('Siguiente'));
+    await tester.pumpAndSettle();
+    expect(tieneElFoco(tester, 'Paso 2 de 3: Descripción'), isTrue);
+
+    await tester.tap(boton('Anterior'));
+    await tester.pumpAndSettle();
+    expect(tieneElFoco(tester, 'Paso 1 de 3: Fotos'), isTrue);
     semantica.dispose();
   });
 }

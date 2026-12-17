@@ -134,6 +134,10 @@ class _BotonDestino extends StatelessWidget {
       selected: seleccionado,
       inMutuallyExclusiveGroup: true,
       label: destino.etiqueta,
+      // excludeSemantics quita también la acción de pulsar del InkWell de
+      // dentro, así que se pone aquí. Sin esto TalkBack decía «Publicar,
+      // Botón» pero al activarlo no pasaba nada (prueba del 16/12).
+      onTap: alPulsar,
       excludeSemantics: true,
       child: InkWell(
         onTap: alPulsar,
